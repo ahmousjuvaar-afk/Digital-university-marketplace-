@@ -1,0 +1,252 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Campus Market - Soko Kuu</title>
+    
+    <!-- LATESTPAGE CSS -->
+    <link rel="stylesheet" href="Mbande.css">
+    
+    <!-- Link ya FontAwesome -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+
+    <!-- Firebase SDK (Compat Version) - Muhimu kwa utambuzi wa akaunti tofauti -->
+    <script src="https://www.gstatic.com/firebasejs/9.22.0/firebase-app-compat.js"></script>
+    <script src="https://www.gstatic.com/firebasejs/9.22.0/firebase-auth-compat.js"></script>
+    <script src="https://www.gstatic.com/firebasejs/9.22.0/firebase-database-compat.js"></script>
+</head>
+<body>
+
+    <!-- ==========================================================================
+       1. HEADER 
+       ========================================================================== -->
+    <header>
+        <div class="logo-area" id="logoHomeBtn" style="cursor: pointer;">
+            <img src="https://i.postimg.cc/WqpbCf7n/Campus-market.png" alt="Campus Market Logo">
+            <h2>Campus market</h2>
+        </div>
+
+        <div class="search" id="headerSearchBox">
+            <input type="text" id="search" placeholder="Search products, shops, services...">
+        </div>
+
+        <div class="header-buttons">
+            <button class="sell-btn" id="openSellModalBtn">
+                <i class="fas fa-plus"></i> Sell
+            </button>
+            
+            <button class="account-btn" id="myAccountBtn">
+                <i class="fas fa-user-circle"></i> My Account
+            </button>
+        </div>
+    </header>
+
+    <!-- ==========================================================================
+       2. MARKETPLACE SECTION (Soko Kuu la Bidhaa Zote)
+       ========================================================================== -->
+    <div class="container" id="marketplaceSection">
+
+        <aside class="sidebar-wrapper">
+            <div class="sidebar">
+                <h4>Seller Type</h4>
+                <select id="sellerTypeSelect">
+                     <option value="all types" selected>All Sellers</option>
+                     <option value="student">🎓 Student Sellers</option>
+                     <option value="business">🏪 Local Businesses</option>
+                </select>
+            </div>
+
+            <div class="sidebar">
+                <h4>Categories</h4>
+                <select id="categorySelect">
+                     <option value="all" selected>All products Categories</option>
+                     <option value="foods & restaurants">Foods & restaurants</option>
+                     <option value="perfumes & beauty">Perfumes & beauty</option>
+                     <option value="tech">Electronics</option>
+                     <option value="finances & loans">finances & loans</option>
+                     <option value="rooms & apartments">rooms & apartments</option>
+                     <option value="men fashions">men fashions</option>
+                     <option value="women fashions">women fashions</option>
+                     <option value="bundles (HALOTEL)">Bundles (HALOTEL)</option>
+                     <option value="stationary services">stationary services</option>
+                     <option value="part time jobs">part time jobs</option>
+                </select>
+            </div>
+
+            <div class="sidebar">
+                <h4>University Sellers</h4>
+                <select id="universitySelect">
+                     <option value="all university sellers" selected>all university sellers</option>
+                     <option value="water institute">water institute (WI)</option>
+                     <option value="UDSM">university of Dar es salaam (UDSM)</option>
+                     <option value="Ardhi university">Ardhi university</option>
+                     <option value="EASTC">EASTC</option>
+                     <option value="DIT">DIT</option>
+                     <option value="IFM">IFM</option>
+                     <option value="CBE">CBE</option>
+                     <option value="DMI">DMI</option>
+                     <option value="TIA">TIA</option>
+                     <option value="IAA">IAA</option>
+                     <option value="NIT">NIT</option>
+                </select>  
+            </div>
+        </aside>
+
+        <main class="main">
+            <div class="hero">
+                <div class="hero-images">
+                    <img src="https://i.postimg.cc/xJ31sSLs/Campus-stores-3.jpg" alt="logo ya tangazo"> 
+                    <img src="https://i.postimg.cc/phJL0tKy/Campus-stores-4.png" alt="logo ya tangazo"> 
+                    <img src="https://i.postimg.cc/BPZQkwCd/Campus-stores2.png" alt="logo ya tangazo"> 
+                    <img src="https://i.postimg.cc/QKNxwnq2/Campus-stores1.png" alt="logo ya tangazo"> 
+                </div>
+                <h2>UNIVERSITY MARKETPLACE</h2>
+                <p>Buy from fellow students & local businesses nearby your university instantly.</p>
+            </div>
+
+            <div class="products" id="products"></div>
+        </main>
+
+    </div>
+
+    <!-- ==========================================================================
+       3. ACCOUNT DASHBOARD SECTION (Marekebisho makubwa hapa kufanya iwe Dynamic)
+       ========================================================================== -->
+    <div class="container dashboard-container" id="accountDashboardSection" style="display: none;">
+        
+        <aside class="account-sidebar">
+            <div class="profile-card">
+                <div class="profile-icon"><i class="fas fa-user-circle"></i></div>
+                <!-- Maandishi yaliyoganda yameondolewa, sasa hivi yanajaa kwa kutumia JS -->
+                <h3 id="profileName">Loading...</h3>
+                <p class="profile-email" id="profileEmail">loading@campus.com</p>
+                <div class="profile-meta">
+                    <span><i class="fas fa-graduation-cap"></i> <span id="profileUni">Loading University...</span></span>
+                    <span><i class="fab fa-whatsapp"></i> <span id="profilePhone">Loading...</span></span>
+                </div>
+                <hr>
+                
+                <!-- Kitufe cha Logout kimeongezwa hapa chini kwa usalama wa akaunti zao -->
+                <button id="logoutBtn" style="background: #e74c3c; color: white; border: none; padding: 10px; border-radius: 6px; width: 100%; margin-bottom: 10px; cursor: pointer; font-weight: bold;">
+                    <i class="fas fa-sign-out-alt"></i> Logout
+                </button>
+
+                <button class="back-market-btn" id="backToMarketBtn">
+                    <i class="fas fa-arrow-left"></i> Back to Market
+                </button>
+            </div>
+        </aside>
+
+        <main class="main">
+            <div class="dashboard-header">
+                <h2>My Active Listings</h2>
+                <p>Hapa unaona bidhaa au huduma ulizozituma wewe tu. Unaweza kuzifuta zikishanunuliwa.</p>
+            </div>
+            
+            <!-- Hapa zitaonyeshwa bidhaa za yule aliyelog-in TU -->
+            <div class="products" id="myProductsList"></div>
+        </main>
+
+    </div>
+
+    <!-- ==========================================================================
+       4. MODAL BOX (Pop-up ya Kupost)
+       ========================================================================== -->
+    <div class="modal" id="modal">
+        <div class="modal-content">
+            <h3>
+                Post Product / Service
+                <img class="selling-logo" src="https://cdn-icons-png.flaticon.com/512/806/806843.png" alt="selling logo">
+            </h3> 
+            
+            <div class="input-user-type">
+                <select id="userType">
+                    <option value="" disabled selected hidden>Unauza kama nani?</option>
+                    <option value="student">🎓 Mwanafunzi (Student Seller)</option>
+                    <option value="business">🏪 Mfanyabiashara wa Pembezoni (Local Business)</option>
+                </select>
+            </div>
+
+            <input type="text" id="name" placeholder="Product or Service Name">
+            <input type="number" id="price" placeholder="Price (TSH)">
+
+            <div class="input-products">
+                <select id="category">
+                    <option value="" disabled selected hidden>Select category of your products</option>
+                    <option value="tech">Electronics</option>
+                    <option value="foods & restaurants">Foods & restaurants</option>
+                    <option value="perfumes & beauty">Perfumes & beauty</option>
+                    <option value="finances & loans">finances & loans</option>
+                    <option value="rooms & apartments">rooms & apartments</option>
+                    <option value="men fashions">men fashions</option>
+                    <option value="women fashions">women fashions</option>
+                    <option value="bundles (HALOTEL)">Bundles (HALOTEL)</option>
+                    <option value="stationary services">stationary services</option>
+                    <option value="part time jobs">part time jobs</option>
+                </select>
+            </div>
+
+            <input type="text" id="seller" placeholder="Seller or Shop Name">
+
+            <div class="input-university">
+                <select id="university">
+                    <option value="" disabled selected hidden>Unapatikana chuo gani / Pembezoni mwa chuo gani?</option>
+                    <option value="water institute">water institute (WI)</option>
+                    <option value="UDSM">university of Dar es salaam (UDSM)</option>
+                    <option value="Ardhi university">Ardhi university</option>
+                    <option value="EASTC">EASTC</option>
+                    <option value="DIT">DIT</option>
+                    <option value="IFM">IFM</option>
+                    <option value="CBE">CBE</option>
+                    <option value="DMI">DMI</option>
+                    <option value="TIA">TIA</option>
+                    <option value="IAA">IAA</option>
+                    <option value="NIT">NIT</option>
+                </select>
+            </div>
+
+            <div class="input-nearby-university">
+                <select id="nearby-university">
+                    <option value="" disabled selected hidden>Chuo cha pili cha karibu na wewe (Optional)</option>
+                    <option value="water institute">water institute (WI)</option>
+                    <option value="UDSM">university of Dar es salaam (UDSM)</option>
+                    <option value="Ardhi university">Ardhi university</option>
+                    <option value="EASTC">EASTC</option>
+                    <option value="DIT">DIT</option>
+                    <option value="IFM">IFM</option>
+                    <option value="CBE">CBE</option>
+                    <option value="DMI">DMI</option>
+                    <option value="TIA">TIA</option>
+                    <option value="IAA">IAA</option>
+                    <option value="NIT">NIT</option>
+                </select>
+            </div>
+
+            <input type="text" id="whatsapp" placeholder="WhatsApp Number (2557XXXXXXXX)">
+
+            <div class="input-group">
+                <label for="image">Put Product Image</label>
+                <input type="file" id="image" accept="image/*">
+            </div>
+
+            <input type="text" id="description" placeholder="Short description (e.g., Fremu ipo Manzese, Bei ya jumla...)">
+
+            <!-- Vitufe vimeunganishwa na ID maalum -->
+            <button class="post" id="submitProductBtn">Post Product</button>
+            <button class="close" id="closeSellModalBtn">Close</button>
+        </div>
+    </div>
+
+    <!-- ==========================================================================
+       5. IMAGE VIEWER MODAL
+       ========================================================================== -->
+    <div id="imageViewer" class="image-viewer-modal">
+        <span class="close-viewer" id="closeImageViewerBtn">&times;</span>
+        <img id="fullProductImage" src="" alt="Full Product View">
+    </div>
+
+    <!-- LATESTPAGE JS -->
+    <script type="module" src="Mbande.js"></script>
+</body>
+</html>

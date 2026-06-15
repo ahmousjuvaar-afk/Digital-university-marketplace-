@@ -1,0 +1,469 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Welcome to Campus Market - Gateway</title>
+    
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+
+    <script src="https://www.gstatic.com/firebasejs/9.22.0/firebase-app-compat.js"></script>
+    <script src="https://www.gstatic.com/firebasejs/9.22.0/firebase-auth-compat.js"></script>
+    <script src="https://www.gstatic.com/firebasejs/9.22.0/firebase-database-compat.js"></script>
+
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+        }
+
+        body {
+            background: #f4f6f9;
+            min-height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            padding: 15px;
+        }
+
+        .auth-container {
+            background: #ffffff;
+            width: 100%;
+            max-width: 950px;
+            min-height: 550px;
+            border-radius: 16px;
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.08);
+            display: flex;
+            overflow: hidden;
+        }
+
+        .auth-banner {
+            flex: 1;
+            background: linear-gradient(135deg, #1e3c72 0%, #2a5298 100%);
+            color: #ffffff;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            padding: 40px;
+            text-align: center;
+        }
+
+        .banner-content .auth-logo {
+            width: 80px;
+            height: 80px;
+            margin-bottom: 20px;
+            object-fit: contain;
+        }
+
+        .banner-content h1 {
+            font-size: 2.5rem;
+            font-weight: 700;
+            margin-bottom: 15px;
+            letter-spacing: 1px;
+        }
+
+        .banner-content p {
+            font-size: 1rem;
+            line-height: 1.6;
+            opacity: 0.9;
+        }
+
+        .auth-box {
+            flex: 1;
+            padding: 40px;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            background: #ffffff;
+        }
+
+        .form-container {
+            width: 100%;
+            animation: fadeIn 0.4s ease-in-out;
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(10px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        .form-container h2 {
+            font-size: 1.8rem;
+            color: #2c3e50;
+            margin-bottom: 8px;
+            font-weight: 600;
+        }
+
+        .form-container .subtitle {
+            font-size: 0.95rem;
+            color: #7f8c8d;
+            margin-bottom: 25px;
+        }
+
+        .input-group {
+            position: relative;
+            margin-bottom: 18px;
+            width: 100%;
+        }
+
+        .input-group i {
+            position: absolute;
+            left: 15px;
+            top: 50%;
+            transform: translateY(-50%);
+            color: #95a5a6;
+            font-size: 1.1rem;
+            transition: color 0.3s ease;
+        }
+
+        .input-group input, 
+        .input-group select {
+            width: 100%;
+            padding: 14px 15px 14px 45px;
+            border: 1.5px solid #e2e8f0;
+            border-radius: 10px;
+            font-size: 0.95rem;
+            color: #333333;
+            outline: none;
+            background: #fafbfc;
+            transition: all 0.3s ease;
+        }
+
+        .input-group input:focus, 
+        .input-group select:focus {
+            border-color: #2a5298;
+            background: #ffffff;
+            box-shadow: 0 0 0 4px rgba(42, 82, 152, 0.1);
+        }
+
+        .forgot-pass {
+            text-align: right;
+            margin-bottom: 20px;
+        }
+
+        .forgot-pass a {
+            color: #2a5298;
+            font-size: 0.88rem;
+            text-decoration: none;
+            font-weight: 500;
+        }
+
+        .auth-btn {
+            background: #2a5298;
+            color: #ffffff;
+            padding: 14px;
+            border: none;
+            border-radius: 10px;
+            font-size: 1rem;
+            font-weight: 600;
+            cursor: pointer;
+            width: 100%;
+        }
+
+        .auth-btn:hover { background: #1e3c72; }
+        .signup-btn { background: #27ae60; }
+        .signup-btn:hover { background: #219653; }
+
+        .separator {
+            display: flex;
+            align-items: center;
+            text-align: center;
+            margin: 20px 0;
+            color: #b2bec3;
+            font-size: 0.85rem;
+        }
+
+        .separator::before, .separator::after {
+            content: '';
+            flex: 1;
+            border-bottom: 1px solid #dfe6e9;
+        }
+
+        .separator span { padding: 0 10px; font-weight: 600; }
+
+        .google-btn {
+            background: #ffffff;
+            color: #2c3e50;
+            border: 1.5px solid #e2e8f0;
+            padding: 12px;
+            border-radius: 10px;
+            font-size: 0.95rem;
+            font-weight: 600;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 10px;
+            width: 100%;
+        }
+
+        .google-btn:hover { background: #f8f9fa; }
+        .google-btn img { width: 20px; height: 20px; }
+        .toggle-text { text-align: center; margin-top: 25px; font-size: 0.9rem; color: #636e72; }
+        .toggle-text a { color: #2a5298; text-decoration: none; font-weight: 600; }
+
+        @media (max-width: 768px) {
+            .auth-banner { display: none; }
+            .auth-container { max-width: 450px; box-shadow: none; background: transparent; }
+            .auth-box { padding: 20px 15px; border-radius: 16px; box-shadow: 0 4px 20px rgba(0,0,0,0.05); }
+            body { background: #ffffff; align-items: flex-start; padding-top: 30px; }
+        }
+    </style>
+</head>
+<body>
+
+    <div class="auth-container">
+        <div class="auth-banner">
+            <div class="banner-content">
+                <img src="https://i.postimg.cc/WqpbCf7n/Campus-market.png" alt="Campus Market Logo" class="auth-logo">
+                <h1>Campus market</h1>
+                <p>Welcome to the ultimate university marketplace. Buy, sell, and connect with fellow students & local businesses nearby your campus instantly.</p>
+            </div>
+        </div>
+
+        <div class="auth-box">
+            <div class="form-container" id="loginForm">
+                <h2>Welcome Back!</h2>
+                <p class="subtitle">Log in to access the university marketplace.</p>
+
+                <div class="input-group">
+                    <i class="fas fa-envelope"></i>
+                    <input type="email" id="loginEmail" placeholder="Email Address">
+                </div>
+
+                <div class="input-group">
+                    <i class="fas fa-lock"></i>
+                    <input type="password" id="loginPassword" placeholder="Password">
+                </div>
+
+                <div class="forgot-pass">
+                    <a href="#">Forgot Password?</a>
+                </div>
+
+                <button type="button" id="loginSubmitBtn" class="auth-btn">Log In</button>
+
+                <div class="separator"><span>OR</span></div>
+
+                <button type="button" id="googleSignInBtn" class="google-btn">
+                    <img src="https://cdn-icons-png.flaticon.com/512/300/300221.png" alt="Google Icon">
+                    Sign in with Google
+                </button>
+
+                <p class="toggle-text">
+                    Don't have an account? <a href="#" id="toSignupBtn">Sign Up Now</a>
+                </p>
+            </div>
+
+            <div class="form-container" id="signupForm" style="display: none;">
+                <h2>Create Account</h2>
+                <p class="subtitle">Join Campus Market today as a student or business.</p>
+
+                <div class="input-group select-group">
+                    <i class="fas fa-user-tag"></i>
+                    <select id="registerUserType">
+                        <option value="" disabled selected hidden>Register as...</option>
+                        <option value="student">🎓 Student (Mwanafunzi)</option>
+                        <option value="business">🏪 Local Business (Mfanyabiashara)</option>
+                    </select>
+                </div>
+
+                <div class="input-group">
+                    <i class="fas fa-user"></i>
+                    <input type="text" id="registerName" placeholder="Full Name or Business Name">
+                </div>
+
+                <div class="input-group">
+                    <i class="fas fa-envelope"></i>
+                    <input type="email" id="registerEmail" placeholder="Email Address">
+                </div>
+
+                <div class="input-group select-group">
+                    <i class="fas fa-graduation-cap"></i>
+                    <select id="registerUniversity">
+                        <option value="" disabled selected hidden>Select your primary University</option>
+                        <option value="water institute">Water Institute (WI)</option>
+                        <option value="UDSM">University of Dar es Salaam (UDSM)</option>
+                        <option value="Ardhi university">Ardhi University</option>
+                        <option value="EASTC">EASTC</option>
+                        <option value="DIT">DIT</option>
+                        <option value="IFM">IFM</option>
+                        <option value="CBE">CBE</option>
+                        <option value="DMI">DMI</option>
+                        <option value="TIA">TIA</option>
+                        <option value="IAA">IAA</option>
+                        <option value="NIT">NIT</option>
+                    </select>
+                </div>
+
+                <div class="input-group">
+                    <i class="fab fa-whatsapp"></i>
+                    <input type="text" id="registerWhatsapp" placeholder="WhatsApp Number (e.g. 0712345678)">
+                </div>
+
+                <div class="input-group">
+                    <i class="fas fa-lock"></i>
+                    <input type="password" id="registerPassword" placeholder="Create Password">
+                </div>
+
+                <button type="button" id="signupSubmitBtn" class="auth-btn signup-btn">Create Account</button>
+
+                <p class="toggle-text">
+                    Already have an account? <a href="#" id="toLoginBtn">Log In</a>
+                </p>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        const firebaseConfig = {
+            apiKey: "AIzaSyCYyf9bu5JDzL3hTewRqpkCi81178PaU8I",
+            authDomain: "campus-market-1d303.firebaseapp.com",
+            databaseURL: "https://campus-market-1d303-default-rtdb.firebaseio.com",
+            projectId: "campus-market-1d303",
+            storageBucket: "campus-market-1d303.firebasestorage.app",
+            messagingSenderId: "340949499603",
+            appId: "1:340949499603:web:d3f884b29be6f7b7e45e26",
+            measurementId: "G-J3CY6YDHMXY"
+        };
+
+        // Initialize Firebase
+        firebase.initializeApp(firebaseConfig);
+        const auth = firebase.auth();
+        const database = firebase.database();
+
+        // 1. Kugeuza Fomu (Toggle Between Login & Signup)
+        document.getElementById('toSignupBtn').addEventListener('click', (e) => {
+            e.preventDefault(); 
+            document.getElementById('loginForm').style.display = 'none';
+            document.getElementById('signupForm').style.display = 'block';
+        });
+
+        document.getElementById('toLoginBtn').addEventListener('click', (e) => {
+            e.preventDefault(); 
+            document.getElementById('loginForm').style.display = 'block';
+            document.getElementById('signupForm').style.display = 'none';
+        });
+
+        // 2. MLINZI MKUU WA MFUMO (Auth State Listener)
+        // Kazi yake sasa ni kumpeleka mtu sokoni TU kama profile yake ipo tayari
+        auth.onAuthStateChanged((user) => {
+            if (user) {
+                database.ref('users/' + user.uid).once('value')
+                    .then((snapshot) => {
+                        if (snapshot.exists()) {
+                            // Kama akaunti ipo kwenye Realtime Database, tunaingia moja kwa moja
+                            window.location.href = "Mbande.html";
+                        }
+                    });
+            }
+        });
+
+        // A. KITUFE CHA LOG IN (EMAIL & PASSWORD)
+        document.getElementById('loginSubmitBtn').addEventListener('click', (e) => {
+            e.preventDefault(); 
+            const email = document.getElementById('loginEmail').value.trim();
+            const password = document.getElementById('loginPassword').value;
+
+            if (!email || !password) {
+                alert("Tafadhali jaza Email na Password zote!");
+                return;
+            }
+
+            auth.signInWithEmailAndPassword(email, password)
+                .then((userCredential) => {
+                    // Baada ya kufanikiwa kuingia, kagua database kwanza
+                    return database.ref('users/' + userCredential.user.uid).once('value');
+                })
+                .then((snapshot) => {
+                    if (snapshot.exists()) {
+                        window.location.href = "Mbande.html";
+                    } else {
+                        alert("Wasifu wako haujapatikana kwenye database. Tafadhali jisajili upya.");
+                    }
+                })
+                .catch((error) => {
+                    alert("Imeshindwa kuingia: Akaunti haipo au nenosiri si sahihi!");
+                });
+        });
+
+        // B. KITUFE CHA CREATE ACCOUNT (EMAIL & PASSWORD)
+        document.getElementById('signupSubmitBtn').addEventListener('click', (e) => {
+            e.preventDefault(); 
+            const userType = document.getElementById('registerUserType').value;
+            const name = document.getElementById('registerName').value.trim();
+            const email = document.getElementById('registerEmail').value.trim();
+            const university = document.getElementById('registerUniversity').value;
+            let whatsapp = document.getElementById('registerWhatsapp').value.trim();
+            const password = document.getElementById('registerPassword').value;
+
+            if (!userType || !name || !email || !university || !whatsapp || !password) {
+                alert("Tafadhali jaza fomu nzima kikamilifu kabla ya kusajili!");
+                return;
+            }
+
+            if (whatsapp.startsWith('0')) {
+                whatsapp = '255' + whatsapp.substring(1);
+            }
+
+            auth.createUserWithEmailAndPassword(email, password)
+                .then((userCredential) => {
+                    const user = userCredential.user;
+                    // Tunahifadhi taarifa kwenye database kwanza kwa usalama
+                    return database.ref('users/' + user.uid).set({
+                        userType: userType,
+                        name: name,
+                        email: email,
+                        university: university,
+                        whatsapp: whatsapp
+                    });
+                })
+                .then(() => {
+                    alert("Hongera! Akaunti yako imesajiliwa kikamilifu!");
+                    window.location.href = "Mbande.html"; // Pelekwa sokoni moja kwa moja
+                })
+                .catch((error) => {
+                    if (error.code === 'auth/email-already-in-use') {
+                        alert("Barua pepe (Email) hii tayari imeshasajiliwa! Tafadhali tumia kitufe cha Log In kuingia.");
+                    } else {
+                        alert("Usajili umeshindikana: " + error.message);
+                    }
+                });
+        });
+
+        // C. KITUFE CHA GOOGLE SIGN IN
+        document.getElementById('googleSignInBtn').addEventListener('click', (e) => {
+            e.preventDefault(); 
+            const provider = new firebase.auth.GoogleAuthProvider();
+            
+            auth.signInWithPopup(provider)
+                .then((result) => {
+                    const user = result.user;
+                    return database.ref('users/' + user.uid).once('value').then((snapshot) => {
+                        if (!snapshot.exists()) {
+                            // Kama ni mtumiaji mpya wa Google, weka data za mwanzo
+                            return database.ref('users/' + user.uid).set({
+                                name: user.displayName || "Google User",
+                                email: user.email,
+                                userType: "student",
+                                university: "water institute",
+                                whatsapp: ""
+                            });
+                        }
+                    });
+                })
+                .then(() => {
+                    window.location.href = "Mbande.html";
+                })
+                .catch((error) => {
+                    if (error.code === 'auth/web-storage-unsupported' || error.message.includes('disallowed_useragent')) {
+                        alert("Tafadhali bonyeza alama ya doti tatu juu kulia mwa screen yako na uchague 'Open in Chrome' ili uingie kwa Google salama.");
+                    } else {
+                        alert("Google sign in imefeli: " + error.message);
+                    }
+                });
+        });
+    </script>
+</body>
+</html>
